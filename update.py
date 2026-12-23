@@ -1,8 +1,8 @@
 
 import re
 import requests
-import difflib
 from pathlib import Path
+from urllib.parse import urljoin
 
 MASTER_FILE = "updated.m3u"
 SOURCES_FILE = "sources.txt"
@@ -25,8 +25,12 @@ def download(url):
 def normalize(name):
     name = name.lower().strip()
     name = re.sub(r"^\d+[\s._-]*", "", name)
-    name = re.sub(r"[\s._-]*(hd|fhd|uhd|sd|4k)$", "", name)
-    return re.sub(r"[^a-z0-9\u0980-\u09ff]", "", name)
+    name = re.sub(
+        r"[\s._-]*(hd|fhd|uhd|sd|4k)$", "", name
+    )
+    return re.sub(
+        r"[^a-z0-9\u0980-\u09ff]", "", name
+    )
 
 
 def get_names(extinf):
@@ -50,7 +54,7 @@ def get_names(extinf):
     return list(dict.fromkeys(names))
 
 
-def parse_playlist(text):
+def parse_playlist(text, base_url=None):
     entries = []
     current = None
 
@@ -61,11 +65,20 @@ def parse_playlist(text):
             current = {
                 "names": get_names(line),
                 "url": None,
-                "line_index": None
+                "line_index": index
             }
 
         elif current and line and not line.startswith("#"):
-            current["url"] = line
+            stream = line
+
+            if base_url and not re.match(
+                r"^[a-zA-Z][a-zA-Z0-9+.-]*://", stream
+            ):
+                parts = stream.split("|", 1)
+                parts[0] = urljoin(base_url, parts[0])
+                stream = "|".join(parts)
+
+            current["url"] = stream
             current["line_index"] = index
             entries.append(current)
             current = None
@@ -138,14 +151,14 @@ def build_alternatives(source_urls):
             print("Reading source:", source)
             playlist = download(source)
 
-            for entry in parse_playlist(playlist):
+            for entry in parse_playlist(playlist, source):
                 for name in entry["names"]:
-                    alternatives.setdefault(name, []).append(
-                        entry["url"]
-                    )
+                    alternatives.setdefault(
+                        name, []
+                    ).append(entry["url"])
 
         except Exception as error:
-            print("Source skipped:", error)
+            print("Source skipped:", source, error)
 
     return alternatives
 
@@ -153,37 +166,11 @@ def build_alternatives(source_urls):
 def find_alternatives(names, alternatives):
     found = []
 
+    # Exact name match only. No fuzzy matching.
     for name in names:
         found.extend(alternatives.get(name, []))
 
-    if found:
-        return list(dict.fromkeys(found))
-
-    matches = []
-
-    for source_name in alternatives:
-        for name in names:
-            score = difflib.SequenceMatcher(
-                None, name, source_name
-            ).ratio()
-
-            if score >= 0.92:
-                matches.append((score, source_name))
-
-    matches.sort(reverse=True)
-
-    if not matches:
-        return []
-
-    if (
-        len(matches) > 1
-        and matches[0][0] - matches[1][0] < 0.08
-    ):
-        return []
-
-    return list(dict.fromkeys(
-        alternatives[matches[0][1]]
-    ))
+    return list(dict.fromkeys(found))
 
 
 def main():
@@ -192,6 +179,9 @@ def main():
 
     if not master_path.exists():
         raise FileNotFoundError("updated.m3u not found")
+
+    if not source_path.exists():
+        raise FileNotFoundError("sources.txt not found")
 
     original = master_path.read_text(
         encoding="utf-8-sig"
@@ -205,7 +195,8 @@ def main():
         for line in source_path.read_text(
             encoding="utf-8-sig"
         ).splitlines()
-        if line.strip() and not line.strip().startswith("#")
+        if line.strip()
+        and not line.strip().startswith("#")
     ]
 
     print("Building alternative channel list...")
@@ -259,8 +250,10 @@ def main():
 
         else:
             not_found += 1
-            report.append("NO WORKING ALTERNATIVE: " + channel)
-            print("No working alternative:", channel)
+            report.append(
+                "OLD LINK KEPT: " + channel
+            )
+            print("Old link kept:", channel)
 
     result = "\n".join(lines) + "\n"
 
@@ -275,7 +268,7 @@ def main():
         "Total channels: " + str(len(entries)),
         "Channels down: " + str(down),
         "Channels updated: " + str(updated),
-        "No alternative: " + str(not_found),
+        "Old links kept: " + str(not_found),
         "",
         *report
     ]
@@ -289,7 +282,7 @@ def main():
     print("Total channels:", len(entries))
     print("Channels down:", down)
     print("Channels updated:", updated)
-    print("No alternative:", not_found)
+    print("Old links kept:", not_found)
     print("Saved:", MASTER_FILE)
     print("Report:", REPORT_FILE)
     print("--------------------------------")
