@@ -1,10 +1,9 @@
-
 name: IPTV Auto Update
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "*/10 * * * *"
 
 permissions:
   contents: write
