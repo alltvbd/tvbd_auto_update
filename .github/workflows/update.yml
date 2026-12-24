@@ -25,7 +25,7 @@ jobs:
         run: pip install requests
 
       - name: Run playlist builder
-        run: python build_playlist.py
+        run: python update.py
 
       - name: Commit and push updated playlist
         run: |
