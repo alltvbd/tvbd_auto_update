@@ -11,7 +11,7 @@ https://tvsen5.aynaott.com/xftyxmxymnmAF/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://i.imgur.com/p0I5dr0.png" group-title="Bangla",05.Channel I HD
 https://tvsen6.aynaott.com/FNHpYdAfsdrhgAdfsw/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://i.imgur.com/kFqOMtx.png" group-title="Bangla",08.Ekusey TV
-https://tvsen6.aynaott.com/y4mEVZNAbxfgjfj/index.m3u8
+https://ekusheyserver.com/etvlivesn.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://www.ntvbd.com/sites/all/themes/sloth/logo.png" group-title="Bangla",09.NTV
 https://tvsen5.aynaott.com/xV4jEfdbtundrdfty/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://i.ibb.co.com/rRPcs9QG/RTV-HD.png" group-title="Bangla",10.Rtv HD
@@ -43,8 +43,8 @@ https://nkafmbewiff.gpcdn.net/tile_7/1080p.m3u8
 https://tvsen6.aynaott.com/ebbynsyhdbxcfgxfgj/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://i.imgur.com/2Lzhiq6.png" group-title="Bangla",22.GAZI TV HD
 https://app.ncare.live/live-orgin/gazibdz.stream/live-orgin/gazibdz.stream/chunks.m3u8#skym3u.dev
-#EXTINF:-1 tvg-id="" tvg-logo="https://cdn.bongobd.com/upload/channels/landscape/1Y2Slm56uJ8.png" group-title="Bangla",23.71 TV
-https://tvsen6.aynaott.com/EWDrV5Qskaeryhajhjhjh/index.m3u8
+#EXTINF:-1 tvg-id="" tvg-logo="https://cdn.bongobd.com/upload/channels/landscape/1Y2Slm56uJ8.png" group-title="Bangla",23.Ekattor Tv HD
+https://nkafmbewiff.gpcdn.net/tile_1/master.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://i.imgur.com/k2adSjA.png" group-title="Bangla",24.‎Asian TV
 https://tvsen6.aynaott.com/pKb5kxftjhdfhAf/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://i.imgur.com/tL9kxxB.png" group-title="Bangla",25.SATV
@@ -149,7 +149,7 @@ https://tvsen7.aynaott.com/asports-bkp/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://ltsk-cdn.s3.eu-west-1.amazonaws.com/jumpstart/Temp_Live/cdn/HLS/Channel/imageContent-261-j5fz9bvk-v4/imageContent-261-j5fz9bvk-m4.png" group-title="Sports",84.Sony Ten 1 HD
 https://drk6xq0vhn.gpcdn.net/hls/sony_ten_1_j5wk9mr2xp7tq3v.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://ltsk-cdn.s3.eu-west-1.amazonaws.com/jumpstart/Temp_Live/cdn/HLS/Channel/imageContent-11784-j9kylfd4-v2/imageContent-11784-j9kylfd4-m3.png" group-title="Sports",85.Sony Ten 2 HD
-http://live.balajibroadband.com:3500/live/891.m3u8
+https://drk6xq0vhn.gpcdn.net/hls/sony_ten_2_r6bv1yn8pk4wm9q.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="http://openboxv8s.com/india/star_sports_in_1_hindi.png " group-title="Sports",88.Star Sports 1 HD
 http://s1.sm-monirul.top/%40sm_iptv_bd/stream.php?id=STAR.SPORTS.1.HD&sm=.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://www.tataplay.com/s3-api/v1/assets/channels/star-sports-2-hd.webp" group-title="Sports",88.Star Sports 2 HD
@@ -168,7 +168,6 @@ https://tvsen3.aynaott.com/Sports1/mono.m3u8
 https://drk6xq0vhn.gpcdn.net/hls/cn_sd.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="https://shorturl.at/bmjpA" group-title="Cartoon",95.Cartoon Network  HD
 https://drk6xq0vhn.gpcdn.net/hls/cn_hd.m3u8
-http://mpro4.site/live/FXD03UUP3V9N1XV/5M8wU4832F/175131.ts
 #EXTINF:-1 tvg-id="" tvg-logo="https://imgur.com/NmBF00q.png" group-title="Cartoon",97.Disney Channel
  http://vca.easy747.com:80/live/0578694/1295K6K/117791.ts
 #EXTINF:-1 tvg-id="" tvg-logo="https://shorturl.at/rx4HL" group-title="Cartoon",98.Disney Channel HD
