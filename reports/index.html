@@ -1,0 +1,184 @@
+HTML
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TVBD Auto Update Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e5e7eb;font-family:Arial,sans-serif}
+header{padding:22px 16px;background:#111c30;border-bottom:1px solid #263449}
+h1{margin:0;color:#35d399;font-size:23px}
+header p{color:#9ca3af;margin:8px 0 0;font-size:13px}
+main{max-width:1100px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card,.panel{background:#142137;border:1px solid #263b55;border-radius:12px;padding:16px}
+.card small{color:#9ca3af}
+.card strong{display:block;font-size:27px;margin-top:9px}
+.green{color:#35d399}.red{color:#fb7185}.yellow{color:#fbbf24}
+.panel{margin-top:16px}
+h2{font-size:17px;margin:0 0 14px}
+input{width:100%;padding:12px;border-radius:8px;border:1px solid #34445d;background:#0b1629;color:white;margin-bottom:12px}
+.source-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.source{background:#0e1a2d;padding:14px;border-radius:9px;border:1px solid #293d58}
+.source h3{margin:0 0 10px;font-size:15px;color:#35d399}
+.source p{font-size:13px;color:#cbd5e1;margin:7px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #29384d}
+th{color:#9ca3af}
+.table-wrap{overflow-x:auto}
+.status{font-weight:bold}
+footer{text-align:center;color:#718096;padding:25px;font-size:12px}
+.error{color:#fb7185}
+@media(max-width:650px){
+.stats{grid-template-columns:repeat(2,1fr)}
+.source-grid{grid-template-columns:1fr}
+.card strong{font-size:23px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>📺 TVBD Auto Update</h1>
+<p>IPTV Playlist Monitoring & Update Report</p>
+</header>
+
+<main>
+<div class="stats">
+<div class="card"><small>Total Channels</small><strong id="total">--</strong></div>
+<div class="card"><small>Active Channels</small><strong class="green" id="active">--</strong></div>
+<div class="card"><small>Down Channels</small><strong class="red" id="down">--</strong></div>
+<div class="card"><small>Changed Links</small><strong class="yellow" id="changed">--</strong></div>
+</div>
+
+<section class="panel">
+<h2>📊 Scan Information</h2>
+<p>সর্বশেষ Scan: <b id="lastScan">Loading...</b></p>
+<p>Master Playlist: <b id="playlistTime">--</b></p>
+<p>Report Updated: <b id="reportTime">--</b></p>
+</section>
+
+<section class="panel">
+<h2>🔎 Search Channels</h2>
+<input id="search" type="search" placeholder="Channel name লিখে খুঁজুন...">
+<div class="table-wrap">
+<table>
+<thead><tr><th>Channel</th><th>Status</th><th>Source</th><th>Updated</th></tr></thead>
+<tbody id="channels"><tr><td colspan="4">Report loading...</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>📡 Source Playlist Reports</h2>
+<div id="sources" class="source-grid">Loading...</div>
+</section>
+
+<section class="panel">
+<h2>❌ Missing Channels</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Source Playlist</th><th>Channel</th><th>Scan Time</th></tr></thead>
+<tbody id="missing"><tr><td colspan="3">Loading...</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔄 Link Change History</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Channel</th><th>Source</th><th>Time</th></tr></thead>
+<tbody id="history"><tr><td colspan="3">Loading...</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>🕘 Previous Scan History</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Time</th><th>Total</th><th>Active</th><th>Down</th></tr></thead>
+<tbody id="scans"><tr><td colspan="4">Loading...</td></tr></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<footer>TVBD Auto Update Dashboard</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const safe = value => String(value ?? "--").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function rows(items,columns,render){
+if(!Array.isArray(items)||!items.length)
+return `<tr><td colspan="${columns}">কোনো তথ্য পাওয়া যায়নি</td></tr>`;
+return items.map(render).join("");
+}
+
+function render(data){
+const s=data.summary||{};
+$("total").textContent=s.total_channels??0;
+$("active").textContent=s.active_channels??0;
+$("down").textContent=s.down_channels??0;
+$("changed").textContent=s.changed_links??0;
+$("lastScan").textContent=safe(data.last_scan);
+$("playlistTime").textContent=safe(data.playlist_last_modified);
+$("reportTime").textContent=safe(data.report_generated_at);
+
+const channels=Array.isArray(data.channels)?data.channels:[];
+function showChannels(){
+const q=$("search").value.trim().toLowerCase();
+const filtered=channels.filter(c=>(c.name||"").toLowerCase().includes(q));
+$("channels").innerHTML=rows(filtered,4,c=>`
+<tr>
+<td>${safe(c.name)}</td>
+<td class="status ${c.status==="active"?"green":"red"}">${safe(c.status)}</td>
+<td>${safe(Array.isArray(c.sources)?c.sources.join(", "):c.source)}</td>
+<td>${safe(c.updated_at)}</td>
+</tr>`);
+}
+$("search").oninput=showChannels;
+showChannels();
+
+const sources=Array.isArray(data.sources)?data.sources:[];
+$("sources").innerHTML=sources.length?sources.map(src=>`
+<div class="source">
+<h3>📁 ${safe(src.name)}</h3>
+<p>পাওয়া গেছে: <b class="green">${safe(src.found_count??0)}</b></p>
+<p>পাওয়া যায়নি: <b class="red">${safe(src.missing_count??0)}</b></p>
+<p>সর্বশেষ Scan: ${safe(src.last_scan)}</p>
+<p>সর্বশেষ সংগ্রহ: ${safe(src.last_collected_at)}</p>
+</div>`).join(""):"কোনো Source Report পাওয়া যায়নি";
+
+$("missing").innerHTML=rows(data.missing_reports,3,x=>`
+<tr><td>${safe(x.source)}</td><td>${safe(x.channel)}</td><td>${safe(x.scan_time)}</td></tr>`);
+
+$("history").innerHTML=rows(data.link_history,3,x=>`
+<tr><td>${safe(x.channel)}</td><td>${safe(x.source)}</td><td>${safe(x.time)}</td></tr>`);
+
+$("scans").innerHTML=rows(data.scan_history,4,x=>`
+<tr><td>${safe(x.time)}</td><td>${safe(x.total)}</td><td>${safe(x.active)}</td><td>${safe(x.down)}</td></tr>`);
+}
+
+async function loadReport(){
+try{
+const response=await fetch("./report.json?t="+Date.now());
+if(!response.ok)throw new Error("Report JSON পাওয়া যায়নি");
+const data=await response.json();
+render(data);
+}catch(error){
+$("channels").innerHTML='<tr><td colspan="4" class="error">Report এখনো তৈরি হয়নি। Backend সংযোগের অপেক্ষায় আছে।</td></tr>';
+$("sources").textContent="Report এখনো তৈরি হয়নি।";
+}
+}
+loadReport();
+setInterval(loadReport,60000);
+</script>
+</body>
+</html>
