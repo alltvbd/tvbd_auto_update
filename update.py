@@ -33,19 +33,33 @@ def extract_channel_key(extinf: str, stream_url: str) -> str:
     return f"{extinf}|{stream_url}"
 
 
+def is_header_comment(line: str, seen_first_extinf: bool) -> bool:
+    if line.startswith("#EXTM3U"):
+        return True
+    if line.startswith("#PLAYLIST"):
+        return True
+    if not seen_first_extinf and line.startswith("#"):
+        return True
+    return False
+
+
 def parse_m3u_entries(content: str, base_url: str) -> List[Dict[str, Optional[str]]]:
     lines = [line.strip() for line in content.splitlines() if line.strip()]
     entries: List[Dict[str, Optional[str]]] = []
 
     pending_extinf: Optional[str] = None
     pending_props: List[str] = []
+    seen_first_extinf = False
 
     for line in lines:
-        if line.startswith("#EXTM3U"):
-            continue
         if line.startswith("#EXTINF:"):
+            seen_first_extinf = True
             pending_extinf = line
             continue
+
+        if is_header_comment(line, seen_first_extinf):
+            continue
+
         if line.startswith("#"):
             pending_props.append(line)
             continue
