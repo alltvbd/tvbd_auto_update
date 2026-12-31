@@ -7,7 +7,7 @@ SOURCES = [
     "https://raw.githubusercontent.com/sm-monirulislam/AynaOTT_Auto_Update_Playlist/refs/heads/main/aynaott.m3u",
     "https://iptv-kbtvpro.vercel.app/Bangladesh/isp/best/kb.m3u8",
     "https://raw.githubusercontent.com/Mrbotrx/BD-OTT-PLAYLIST/refs/heads/main/kb_go_playlist.m3u8",
-    "https://raw.githubusercontent.com/sm-monirulislam/SM-IPTV/refs/heads/main/Combined_Live_TV.m3u", 
+    "https://nextview-scraper2.mollakashem669.workers.dev/playlist.m3u", 
 ]
 
 OUTPUT_FILE = "Combined_Live_TV.m3u"
